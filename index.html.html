@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>שיעור 1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:#fff9f0;color:#333;height:100vh;overflow:hidden;direction:rtl;}
+
+/* PROGRESS */
+#pb{position:fixed;top:0;left:0;height:6px;background:linear-gradient(90deg,#ff6b9d,#ffd93d,#6bcb77);transition:width .4s;z-index:200;border-radius:0 3px 3px 0;}
+
+/* NAV */
+#nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:100;background:rgba(255,255,255,0.85);padding:10px 20px;border-radius:50px;box-shadow:0 4px 20px rgba(0,0,0,.15);}
+#nav button{background:linear-gradient(135deg,#ff6b9d,#ff8e53);border:none;color:#fff;padding:9px 22px;border-radius:30px;cursor:pointer;font-family:'Heebo',sans-serif;font-size:15px;font-weight:700;transition:.2s;box-shadow:0 3px 10px rgba(255,107,157,.3);}
+#nav button:hover{transform:scale(1.05);}
+#nav button:disabled{opacity:.3;cursor:default;transform:none;}
+#sc{font-size:14px;color:#888;min-width:55px;text-align:center;font-weight:700;}
+
+/* SLIDES */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 36px 80px;text-align:center;animation:pop .35s ease;}
+.slide.active{display:flex;}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+/* LTR MATH ALWAYS */
+.ltr{direction:ltr;unicode-bidi:bidi-override;}
+
+/* BUNNY SVG helper */
+.bunny-corner{position:absolute;bottom:70px;left:16px;width:70px;opacity:.85;pointer-events:none;}
+
+/* ===== SLIDE TYPES ===== */
+
+/* TITLE */
+.s-title{background:linear-gradient(160deg,#fff0f7 0%,#fef3c7 60%,#e0f7fa 100%);}
+.big-title{font-size:clamp(28px,5vw,58px);font-weight:900;color:#e91e8c;line-height:1.15;margin-bottom:8px;text-shadow:2px 3px 0 rgba(233,30,140,.15);}
+.big-sub{font-size:clamp(15px,2.5vw,26px);color:#555;margin-bottom:24px;}
+.chip{display:inline-block;background:#fff;border:2px solid #ffd93d;color:#e91e8c;padding:6px 16px;border-radius:30px;font-size:14px;font-weight:700;margin:4px;}
+
+/* OPEN */
+.s-open{background:linear-gradient(160deg,#fff0fa,#fce4ec);}
+/* DISCOVER */
+.s-disc{background:linear-gradient(160deg,#e8f5e9,#e3f2fd);}
+/* RULE */
+.s-rule{background:linear-gradient(160deg,#ede7f6,#e3f2fd);}
+/* GAME */
+.s-game{background:linear-gradient(160deg,#e0f7fa,#f3e5f5);}
+/* MISSION */
+.s-miss{background:linear-gradient(160deg,#fff8e1,#fce4ec);}
+/* SUMMARY */
+.s-sum{background:linear-gradient(160deg,#e8f5e9,#fff9c4);}
+
+/* SECTION BADGE */
+.badge{font-size:13px;font-weight:700;background:#fff;border-radius:20px;padding:5px 16px;margin-bottom:12px;display:inline-block;color:#888;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.sh{font-size:clamp(22px,4vw,46px);font-weight:900;margin-bottom:10px;color:#222;line-height:1.2;}
+.ssub{font-size:clamp(14px,2vw,20px);color:#555;margin-bottom:20px;}
+
+/* CARDS */
+.cards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%;max-width:860px;}
+.card{background:#fff;border-radius:20px;padding:20px 22px;flex:1 1 180px;max-width:240px;box-shadow:0 4px 16px rgba(0,0,0,.08);border:2px solid transparent;}
+.card:nth-child(1){border-color:#ff6b9d;}
+.card:nth-child(2){border-color:#ffd93d;}
+.card:nth-child(3){border-color:#6bcb77;}
+.card .ic{font-size:36px;margin-bottom:8px;}
+.card h3{font-size:16px;font-weight:900;color:#333;margin-bottom:4px;}
+.card p{font-size:14px;color:#777;line-height:1.5;}
+
+/* MATH BOX */
+.mbox{background:#fff;border-radius:22px;padding:26px 36px;max-width:640px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.08);border:2px solid #ffd93d;}
+.mr{display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(22px,3.5vw,40px);font-weight:900;margin:8px 0;direction:ltr;}
+.mr .res{color:#e91e8c;}
+.mr .zer{color:#6c5ce7;}
+
+/* RULE BOX */
+.rbox{background:#fff;border-radius:22px;padding:26px 34px;max-width:620px;width:100%;box-shadow:0 6px 24px rgba(108,92,231,.2);border:3px solid #a29bfe;}
+.rbox h2{font-size:24px;font-weight:900;color:#6c5ce7;margin-bottom:16px;}
+.rrow{display:flex;align-items:center;gap:12px;font-size:19px;margin:8px 0;background:#f3f0ff;border-radius:14px;padding:11px 18px;direction:ltr;}
+.rb{background:#6c5ce7;color:#fff;font-weight:900;padding:4px 14px;border-radius:20px;font-size:17px;}
+
+/* GAME CHOICE BOX */
+.gchoice{background:#fff;border-radius:22px;padding:24px;max-width:680px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.1);}
+.gq{font-size:clamp(20px,3vw,34px);font-weight:900;color:#333;margin-bottom:20px;direction:ltr;}
+.gopts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.gopt{padding:14px 28px;border-radius:16px;font-size:clamp(18px,2.5vw,28px);font-weight:900;border:3px solid transparent;cursor:default;min-width:140px;}
+.gopt.A{background:#fff0f7;border-color:#ff6b9d;color:#e91e8c;}
+.gopt.B{background:#fff8e1;border-color:#ffd93d;color:#e65100;}
+.gopt.C{background:#e8f5e9;border-color:#6bcb77;color:#2e7d32;}
+.gopt.correct{box-shadow:0 0 0 4px rgba(107,203,119,.5);}
+.chat-tip{background:#e3f2fd;border-radius:14px;padding:12px 18px;font-size:16px;color:#1565c0;font-weight:700;margin-top:14px;}
+
+/* MISSION BOX */
+.missbox{background:#fff;border-radius:22px;padding:26px 32px;max-width:660px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.1);border:3px solid #ffd93d;}
+.mline{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(18px,2.5vw,28px);font-weight:900;margin:8px 0;direction:ltr;}
+.bl{display:inline-block;width:64px;border-bottom:4px solid #ff6b9d;text-align:center;}
+
+/* NUMBER LINE SVG */
+.nl-wrap{background:#fff;border-radius:20px;padding:18px 20px;margin:8px 0;box-shadow:0 3px 12px rgba(0,0,0,.07);width:100%;max-width:700px;}
+.nl-label{font-size:14px;font-weight:700;color:#888;margin-bottom:6px;text-align:right;}
+
+/* TIMELINE */
+.tl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:760px;}
+.ts{background:#fff;border-radius:14px;padding:10px 14px;flex:1 1 110px;max-width:150px;box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.ts .tt{font-size:12px;color:#aaa;}
+.ts .tn{font-size:14px;font-weight:900;margin-top:3px;color:#333;}
+
+/* SUMMARY */
+.sumbox{background:#fff;border-radius:22px;padding:26px 32px;max-width:640px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.08);border:3px solid #6bcb77;}
+.erow{display:flex;gap:30px;justify-content:center;margin-top:14px;}
+.ecol{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.ecol span{font-size:40px;}
+.ecol small{font-size:13px;color:#888;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+
+<!-- ============================
+     SLIDE 0: TITLE
+============================= -->
+<div class="slide s-title active" id="s0">
+  <!-- Inline bunny SVG -->
+  <svg width="110" height="130" viewBox="0 0 110 130" style="margin-bottom:10px">
+    <!-- ears -->
+    <ellipse cx="35" cy="28" rx="12" ry="28" fill="#f5f5f5" stroke="#eee" stroke-width="1"/>
+    <ellipse cx="75" cy="28" rx="12" ry="28" fill="#f5f5f5" stroke="#eee" stroke-width="1"/>
+    <ellipse cx="35" cy="30" rx="6" ry="20" fill="#ffb3c6"/>
+    <ellipse cx="75" cy="30" rx="6" ry="20" fill="#ffb3c6"/>
+    <!-- head -->
+    <ellipse cx="55" cy="72" rx="36" ry="34" fill="#f9f9f9"/>
+    <!-- eyes -->
+    <circle cx="42" cy="68" r="8" fill="#1a1a2e"/>
+    <circle cx="68" cy="68" r="8" fill="#1a1a2e"/>
+    <circle cx="45" cy="65" r="3" fill="#fff"/>
+    <circle cx="71" cy="65" r="3" fill="#fff"/>
+    <!-- cheeks -->
+    <ellipse cx="34" cy="76" rx="8" ry="5" fill="#ffb3c6" opacity=".6"/>
+    <ellipse cx="76" cy="76" rx="8" ry="5" fill="#ffb3c6" opacity=".6"/>
+    <!-- nose/mouth -->
+    <ellipse cx="55" cy="80" rx="3" ry="2" fill="#ffb3c6"/>
+    <path d="M50 84 Q55 89 60 84" stroke="#ccc" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- floatie hint -->
+    <ellipse cx="55" cy="118" rx="40" ry="12" fill="#ffd93d" opacity=".8"/>
+    <ellipse cx="55" cy="118" rx="32" ry="8" fill="#ff6b9d" opacity=".6"/>
+  </svg>
+  <div class="big-title">גילוי הדפוס! 🔍</div>
+  <div class="big-sub">מה קורה כשמכפילים ב-10, ב-100, ב-1,000?</div>
+  <div style="margin-bottom:20px">
+    <span class="chip">📚 כיתה ד׳</span>
+    <span class="chip">💻 Google Meet</span>
+    <span class="chip">⏱ 30 דקות</span>
+    <span class="chip">📖 עמ׳ 82–85</span>
+  </div>
+  <div class="tl">
+    <div class="ts"><div class="tt">0–5</div><div class="tn">🚀 פתיחה</div></div>
+    <div class="ts"><div class="tt">5–13</div><div class="tn">📖 גילוי</div></div>
+    <div class="ts"><div class="tt">13–21</div><div class="tn">🎮 משחק</div></div>
+    <div class="ts"><div class="tt">21–27</div><div class="tn">📝 משימה</div></div>
+    <div class="ts"><div class="tt">27–30</div><div class="tn">✅ סיכום</div></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 1: פתיחה — שאלה
+============================= -->
+<div class="slide s-open" id="s1">
+  <div class="badge">🚀 פתיחה — 0 עד 5 דקות</div>
+  <div class="sh">קופסאות הלבובו! 🧸</div>
+  <div class="ssub">כל קופסת הפתעה עולה <strong style="color:#e91e8c">10 ₪</strong></div>
+  <div class="cards">
+    <div class="card"><div class="ic">🛒</div><h3>7 קופסאות</h3><p>כמה שילמנו?</p></div>
+    <div class="card"><div class="ic">📦</div><h3>70 קופסאות</h3><p>כמה שילמנו?</p></div>
+    <div class="card"><div class="ic">🏭</div><h3>700 קופסאות</h3><p>כמה שילמנו?</p></div>
+  </div>
+  <div style="margin-top:20px;background:#fff;border-radius:16px;padding:14px 24px;max-width:560px;width:100%;box-shadow:0 3px 12px rgba(0,0,0,.08);border:2px solid #ffd93d">
+    <div style="font-size:15px;color:#888;margin-bottom:4px">💬 רשמו בצ׳אט:</div>
+    <div style="font-size:20px;font-weight:900;color:#e91e8c">"מה קורה לספרה 7 בכל פעם?"</div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 2: חישובים
+============================= -->
+<div class="slide s-open" id="s2">
+  <div class="badge">🚀 פתיחה — חישוב</div>
+  <div class="sh">בואו נחשב! 🧮</div>
+  <div class="mbox">
+    <div class="mr">7 × 10 = <span class="res">70</span></div>
+    <div class="mr">7 × 100 = <span class="res">700</span></div>
+    <div class="mr">7 × 1,000 = <span class="res">7,000</span></div>
+  </div>
+  <div style="margin-top:20px;font-size:19px;color:#555;font-weight:700">
+    מה אתם מבחינים? 💬 שיתפו בצ׳אט!
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 3: ציר מספרים (מדויק)
+============================= -->
+<div class="slide s-disc" id="s3">
+  <div class="badge">📖 גילוי — שלב א׳ — 5 עד 13 דקות</div>
+  <div class="sh">ציר מספרים — קפיצות שוות</div>
+
+  <!-- ×10 -->
+  <div class="nl-wrap">
+    <div class="nl-label">קפיצות ×10</div>
+    <svg viewBox="0 0 660 64" width="100%" style="direction:ltr">
+      <defs>
+        <marker id="arr10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#e91e8c"/>
+        </marker>
+      </defs>
+      <line x1="20" y1="38" x2="630" y2="38" stroke="#e91e8c" stroke-width="3" marker-end="url(#arr10)"/>
+      <!-- ticks: 0,10,20,30,40,50 at x=30,150,270,390,510,610 spacing=120 -->
+      <g fill="#333" font-family="Heebo,sans-serif" font-weight="700" font-size="14" text-anchor="middle">
+        <line x1="30" y1="30" x2="30" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="30" y="62">0</text>
+        <line x1="150" y1="30" x2="150" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="150" y="62">10</text>
+        <line x1="270" y1="30" x2="270" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="270" y="62">20</text>
+        <line x1="390" y1="30" x2="390" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="390" y="62">30</text>
+        <line x1="510" y1="30" x2="510" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="510" y="62">40</text>
+        <line x1="610" y1="30" x2="610" y2="46" stroke="#e91e8c" stroke-width="2.5"/>
+        <text x="610" y="62">50</text>
+      </g>
+      <!-- jump arcs -->
+      <g fill="none" stroke="#ff6b9d" stroke-width="1.8" stroke-dasharray="5,3">
+        <path d="M30,36 Q90,10 150,36"/>
+        <path d="M150,36 Q210,10 270,36"/>
+        <path d="M270,36 Q330,10 390,36"/>
+        <path d="M390,36 Q450,10 510,36"/>
+        <path d="M510,36 Q560,10 610,36"/>
+      </g>
+      <g font-family="Heebo" font-size="12" fill="#e91e8c" text-anchor="middle">
+        <text x="90" y="9">+10</text>
+        <text x="210" y="9">+10</text>
+        <text x="330" y="9">+10</text>
+        <text x="450" y="9">+10</text>
+        <text x="560" y="9">+10</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ×100 -->
+  <div class="nl-wrap">
+    <div class="nl-label">קפיצות ×100</div>
+    <svg viewBox="0 0 660 64" width="100%" style="direction:ltr">
+      <defs>
+        <marker id="arr100" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0984e3"/>
+        </marker>
+      </defs>
+      <line x1="20" y1="38" x2="630" y2="38" stroke="#0984e3" stroke-width="3" marker-end="url(#arr100)"/>
+      <g fill="#333" font-family="Heebo,sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+        <line x1="30" y1="30" x2="30" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="30" y="62">0</text>
+        <line x1="150" y1="30" x2="150" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="150" y="62">100</text>
+        <line x1="270" y1="30" x2="270" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="270" y="62">200</text>
+        <line x1="390" y1="30" x2="390" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="390" y="62">300</text>
+        <line x1="510" y1="30" x2="510" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="510" y="62">400</text>
+        <line x1="610" y1="30" x2="610" y2="46" stroke="#0984e3" stroke-width="2.5"/>
+        <text x="610" y="62">500</text>
+      </g>
+      <g fill="none" stroke="#74b9ff" stroke-width="1.8" stroke-dasharray="5,3">
+        <path d="M30,36 Q90,10 150,36"/>
+        <path d="M150,36 Q210,10 270,36"/>
+        <path d="M270,36 Q330,10 390,36"/>
+        <path d="M390,36 Q450,10 510,36"/>
+        <path d="M510,36 Q560,10 610,36"/>
+      </g>
+      <g font-family="Heebo" font-size="12" fill="#0984e3" text-anchor="middle">
+        <text x="90" y="9">+100</text>
+        <text x="210" y="9">+100</text>
+        <text x="330" y="9">+100</text>
+        <text x="450" y="9">+100</text>
+        <text x="560" y="9">+100</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ×1000 -->
+  <div class="nl-wrap">
+    <div class="nl-label">קפיצות ×1,000</div>
+    <svg viewBox="0 0 660 64" width="100%" style="direction:ltr">
+      <defs>
+        <marker id="arr1k" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#6c5ce7"/>
+        </marker>
+      </defs>
+      <line x1="20" y1="38" x2="630" y2="38" stroke="#6c5ce7" stroke-width="3" marker-end="url(#arr1k)"/>
+      <g fill="#333" font-family="Heebo,sans-serif" font-weight="700" font-size="12" text-anchor="middle">
+        <line x1="30" y1="30" x2="30" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="30" y="62">0</text>
+        <line x1="150" y1="30" x2="150" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="150" y="62">1,000</text>
+        <line x1="270" y1="30" x2="270" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="270" y="62">2,000</text>
+        <line x1="390" y1="30" x2="390" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="390" y="62">3,000</text>
+        <line x1="510" y1="30" x2="510" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="510" y="62">4,000</text>
+        <line x1="610" y1="30" x2="610" y2="46" stroke="#6c5ce7" stroke-width="2.5"/>
+        <text x="610" y="62">5,000</text>
+      </g>
+      <g fill="none" stroke="#a29bfe" stroke-width="1.8" stroke-dasharray="5,3">
+        <path d="M30,36 Q90,10 150,36"/>
+        <path d="M150,36 Q210,10 270,36"/>
+        <path d="M270,36 Q330,10 390,36"/>
+        <path d="M390,36 Q450,10 510,36"/>
+        <path d="M510,36 Q560,10 610,36"/>
+      </g>
+      <g font-family="Heebo" font-size="11" fill="#6c5ce7" text-anchor="middle">
+        <text x="90" y="9">+1,000</text>
+        <text x="210" y="9">+1,000</text>
+        <text x="330" y="9">+1,000</text>
+        <text x="450" y="9">+1,000</text>
+        <text x="560" y="9">+1,000</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 4: בית הספרות
+============================= -->
+<div class="slide s-disc" id="s4">
+  <div class="badge">📖 גילוי — שלב ב׳</div>
+  <div class="sh">בית הספרות 🏠</div>
+  <div class="ssub">הדגמה על הלוח הדיגיטלי</div>
+  <div style="max-width:620px;width:100%">
+    <div class="ltr" style="font-size:clamp(22px,3vw,38px);font-weight:900;text-align:center;margin-bottom:18px;color:#333">26 × 100 = ?</div>
+    <div style="display:flex;gap:18px;justify-content:center">
+      <div style="background:#fff;border-radius:18px;padding:18px 24px;flex:1;box-shadow:0 3px 12px rgba(0,0,0,.08);border:2px solid #ffd93d">
+        <div style="font-size:13px;color:#aaa;margin-bottom:8px">לפני הכפל</div>
+        <div style="font-size:20px;line-height:1.9;direction:ltr;text-align:left">
+          <div>אחדות: <span style="color:#e91e8c;font-weight:900">6</span></div>
+          <div>עשרות: <span style="color:#0984e3;font-weight:900">2</span></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;font-size:32px">→</div>
+      <div style="background:#fff;border-radius:18px;padding:18px 24px;flex:1;box-shadow:0 3px 12px rgba(0,0,0,.08);border:2px solid #6bcb77">
+        <div style="font-size:13px;color:#aaa;margin-bottom:8px">אחרי × 100</div>
+        <div style="font-size:20px;line-height:1.9;direction:ltr;text-align:left">
+          <div>מאות: <span style="color:#e91e8c;font-weight:900">6</span></div>
+          <div>אלפים: <span style="color:#0984e3;font-weight:900">2</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#e91e8c;color:#fff;border-radius:16px;padding:14px;margin-top:16px;font-size:clamp(22px,3vw,34px);font-weight:900;text-align:center;direction:ltr">
+      26 × 100 = 2,600
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:16px;color:#666;font-weight:700">✨ הספרות "זזות" שמאלה פעמיים!</div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 5: הכלל
+============================= -->
+<div class="slide s-rule" id="s5">
+  <div class="badge">📖 גילוי — שלב ג׳ — הכלל</div>
+  <div class="sh">✨ הכלל שגילינו!</div>
+  <div class="rbox">
+    <h2>כשמכפילים — מוסיפים אפסים:</h2>
+    <div class="rrow"><span class="rb">×10</span><span>←</span><span>מוסיפים <strong>אפס אחד</strong></span></div>
+    <div class="rrow"><span class="rb">×100</span><span>←</span><span>מוסיפים <strong>שני אפסים</strong></span></div>
+    <div class="rrow"><span class="rb">×1,000</span><span>←</span><span>מוסיפים <strong>שלושה אפסים</strong></span></div>
+  </div>
+  <div style="margin-top:18px;font-size:32px">🐰💡</div>
+</div>
+
+<!-- ============================
+     SLIDE 6: תרגול מהיר
+============================= -->
+<div class="slide s-rule" id="s6">
+  <div class="badge">📖 תרגול מהיר בצ׳אט — עמ׳ 85 תרגיל 7ב</div>
+  <div class="sh">מי יודע? 💬</div>
+  <div class="ssub">רשמו את התשובה בצ׳אט!</div>
+  <div class="mbox">
+    <div class="mr">10 × 36 = <span class="res">?</span></div>
+    <div class="mr">42 × 100 = <span class="res">?</span></div>
+    <div class="mr">15 × 1,000 = <span class="res">?</span></div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 7: תשובות תרגול מהיר
+============================= -->
+<div class="slide s-rule" id="s7">
+  <div class="badge">📖 תשובות</div>
+  <div class="sh">נבדוק יחד ✅</div>
+  <div class="mbox">
+    <div class="mr">10 × 36 = <span class="res">36<span class="zer">0</span></span></div>
+    <div class="mr">42 × 100 = <span class="res">42<span class="zer">00</span></span></div>
+    <div class="mr">15 × 1,000 = <span class="res">15<span class="zer">000</span></span></div>
+  </div>
+  <div style="margin-top:16px;background:#f3f0ff;border-radius:14px;padding:13px 20px;font-size:16px;color:#6c5ce7;font-weight:700;max-width:500px">
+    💡 האפסים הסגולים — הם ה"סוד" שגילינו!
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 8: משחק — הסבר
+============================= -->
+<div class="slide s-game" id="s8">
+  <div class="badge">🎮 משחק — 13 עד 21 דקות</div>
+  <div class="sh">משחק: A, B או C? 🎯</div>
+  <div class="ssub">המורה מציג חשבון — בחרו תשובה נכונה בצ׳אט!</div>
+  <div class="cards" style="max-width:720px">
+    <div class="card"><div class="ic">1️⃣</div><h3>חשבון מופיע</h3><p>המורה כותב תרגיל על הלוח</p></div>
+    <div class="card"><div class="ic">2️⃣</div><h3>שלוש אפשרויות</h3><p>A, B, C — רק אחת נכונה!</p></div>
+    <div class="card"><div class="ic">3️⃣</div><h3>כתבו בצ׳אט</h3><p>A / B / C — מי שמהיר ונכון מקבל ⭐</p></div>
+  </div>
+  <div style="margin-top:16px;font-size:16px;color:#555">3 ⭐ = 🏆 אלוף/אלופת הכיתה!</div>
+</div>
+
+<!-- ============================
+     SLIDE 9: משחק — שאלה 1
+============================= -->
+<div class="slide s-game" id="s9">
+  <div class="badge">🎮 משחק — שאלה 1 מתוך 3</div>
+  <div class="sh ltr" style="direction:ltr">5 × 100 = ?</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A">A &nbsp; 500</div>
+      <div class="gopt B">B &nbsp; 50</div>
+      <div class="gopt C">C &nbsp; 5,000</div>
+    </div>
+    <div class="chat-tip">💬 כתבו A, B או C בצ׳אט עכשיו!</div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9b: תשובה 1
+============================= -->
+<div class="slide s-game" id="s9b">
+  <div class="badge">🎮 תשובה — שאלה 1</div>
+  <div class="sh ltr" style="direction:ltr">5 × 100 = 500 ✅</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A correct" style="background:#e8f5e9;border-color:#6bcb77;color:#2e7d32">✅ A &nbsp; 500</div>
+      <div class="gopt B" style="opacity:.4">B &nbsp; 50</div>
+      <div class="gopt C" style="opacity:.4">C &nbsp; 5,000</div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:14px;padding:12px 18px;font-size:16px;color:#2e7d32;font-weight:700;margin-top:12px">
+      🟢 נכון! 5 × 100 — מוסיפים שני אפסים → 500
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9c: שאלה 2
+============================= -->
+<div class="slide s-game" id="s9c">
+  <div class="badge">🎮 משחק — שאלה 2 מתוך 3</div>
+  <div class="sh ltr" style="direction:ltr">30 × 1,000 = ?</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A">A &nbsp; 3,000</div>
+      <div class="gopt B">B &nbsp; 30,000</div>
+      <div class="gopt C">C &nbsp; 300</div>
+    </div>
+    <div class="chat-tip">💬 כתבו A, B או C בצ׳אט!</div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9d: תשובה 2
+============================= -->
+<div class="slide s-game" id="s9d">
+  <div class="badge">🎮 תשובה — שאלה 2</div>
+  <div class="sh ltr" style="direction:ltr">30 × 1,000 = 30,000 ✅</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A" style="opacity:.4">A &nbsp; 3,000</div>
+      <div class="gopt B correct" style="background:#e8f5e9;border-color:#6bcb77;color:#2e7d32">✅ B &nbsp; 30,000</div>
+      <div class="gopt C" style="opacity:.4">C &nbsp; 300</div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:14px;padding:12px 18px;font-size:16px;color:#2e7d32;font-weight:700;margin-top:12px">
+      🟢 נכון! 30 × 1,000 — מוסיפים שלושה אפסים → 30,000
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9e: שאלה 3
+============================= -->
+<div class="slide s-game" id="s9e">
+  <div class="badge">🎮 משחק — שאלה 3 מתוך 3</div>
+  <div class="sh ltr" style="direction:ltr">7 × 10 = ?</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A">A &nbsp; 700</div>
+      <div class="gopt B">B &nbsp; 7,000</div>
+      <div class="gopt C">C &nbsp; 70</div>
+    </div>
+    <div class="chat-tip">💬 כתבו A, B או C בצ׳אט!</div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 9f: תשובה 3
+============================= -->
+<div class="slide s-game" id="s9f">
+  <div class="badge">🎮 תשובה — שאלה 3</div>
+  <div class="sh ltr" style="direction:ltr">7 × 10 = 70 ✅</div>
+  <div class="gchoice">
+    <div class="gopts">
+      <div class="gopt A" style="opacity:.4">A &nbsp; 700</div>
+      <div class="gopt B" style="opacity:.4">B &nbsp; 7,000</div>
+      <div class="gopt C correct" style="background:#e8f5e9;border-color:#6bcb77;color:#2e7d32">✅ C &nbsp; 70</div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:14px;padding:12px 18px;font-size:16px;color:#2e7d32;font-weight:700;margin-top:12px">
+      🟢 נכון! 7 × 10 — מוסיפים אפס אחד → 70
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 10: משימה
+============================= -->
+<div class="slide s-miss" id="s10">
+  <div class="badge">📝 משימה — 21 עד 27 דקות</div>
+  <div class="sh">חנות הלבובו שלי! 🧸</div>
+  <div class="ssub">✏️ פתחו מחברת — עבדו לבד 4 דקות</div>
+  <div class="missbox">
+    <div style="font-size:18px;font-weight:900;margin-bottom:14px;color:#e65100">💰 תקציב: 8,000 ₪ — כמה קופסאות?</div>
+    <div class="mline"><span class="bl"></span> × 1,000 = 8,000</div>
+    <div class="mline"><span class="bl"></span> × 100 = 8,000</div>
+    <div class="mline"><span class="bl"></span> × 10 = 8,000</div>
+    <div class="mline"><span class="bl"></span> × 1 = 8,000</div>
+    <div style="background:#fff8e1;border-radius:12px;padding:11px 16px;margin-top:12px;font-size:15px;color:#e65100;border:2px dashed #ffd93d">
+      🌟 <strong>אתגר:</strong> איך לחלק 3,500 ₪ בין קופסאות של 100 ₪ ו-10 ₪? כמה דרכים?
+    </div>
+  </div>
+  <div style="margin-top:14px;font-size:16px;color:#888;font-weight:700">אחרי 4 דקות — 3 תלמידים משתפים בקול 🎤</div>
+</div>
+
+<!-- ============================
+     SLIDE 11: תשובות משימה
+============================= -->
+<div class="slide s-miss" id="s11">
+  <div class="badge">📝 משימה — תשובות</div>
+  <div class="sh">נשתף יחד! 🎉</div>
+  <div class="missbox">
+    <div style="font-size:15px;color:#888;margin-bottom:10px">💰 תקציב 8,000 ₪:</div>
+    <div class="mline"><span style="color:#e91e8c;font-weight:900;font-size:24px">8</span> × 1,000 = 8,000</div>
+    <div class="mline"><span style="color:#e91e8c;font-weight:900;font-size:24px">80</span> × 100 = 8,000</div>
+    <div class="mline"><span style="color:#e91e8c;font-weight:900;font-size:24px">800</span> × 10 = 8,000</div>
+    <div class="mline"><span style="color:#e91e8c;font-weight:900;font-size:24px">8,000</span> × 1 = 8,000</div>
+    <div style="background:#fce4ec;border-radius:12px;padding:11px 16px;margin-top:12px;font-size:15px;color:#880e4f;font-weight:700">
+      📢 מי רוצה לשתף? הרימו יד ב-Meet! ✋
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 12: סיכום
+============================= -->
+<div class="slide s-sum" id="s12">
+  <div class="badge">✅ סיכום — 27 עד 30 דקות</div>
+  <div class="sh">מה למדנו היום? 🏆</div>
+  <div class="sumbox">
+    <div style="font-size:18px;font-weight:700;margin-bottom:14px;color:#333">💬 "מה הכלל? הסבירו במילים שלכם" — כתבו בצ׳אט</div>
+    <div style="background:#f8fff8;border-radius:14px;padding:14px 18px;font-size:16px;line-height:2;border:2px solid #c8e6c9">
+      <div>🟢 כשמכפילים ב-10 — מוסיפים אפס אחד</div>
+      <div>🔵 כשמכפילים ב-100 — מוסיפים שני אפסים</div>
+      <div>🟣 כשמכפילים ב-1,000 — מוסיפים שלושה אפסים</div>
+    </div>
+    <div style="font-size:16px;margin:14px 0 8px;font-weight:700">איך הרגשתם? בחרו Emoji בצ׳אט:</div>
+    <div class="erow">
+      <div class="ecol"><span>😵</span><small>קשה</small></div>
+      <div class="ecol"><span>😊</span><small>בסדר</small></div>
+      <div class="ecol"><span>🏆</span><small>מעולה</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 13: שיעורי בית
+============================= -->
+<div class="slide s-sum" id="s13">
+  <div class="badge">📌 תרגול עצמי לאחר השיעור</div>
+  <div class="sh">לתרגל בבית 📚</div>
+  <div class="cards" style="max-width:760px">
+    <div class="card"><div class="ic">📖</div><h3>עמ׳ 84 המלא</h3><p>חישוב ישיר, השלמת גורם, השוואה</p></div>
+    <div class="card"><div class="ic">⭐</div><h3>עמ׳ 86 המלא</h3><p>מספרים גדולים, גורם חסר, אתגר</p></div>
+    <div class="card" style="border-color:#6c5ce7;background:linear-gradient(135deg,#f3f0ff,#ede7f6);cursor:pointer;" onclick="document.getElementById('ws-modal').style.display='flex'">
+      <div class="ic">🖥️</div>
+      <h3 style="color:#6c5ce7">דף עבודה<br>אינטראקטיבי</h3>
+      <p style="color:#6c5ce7;font-weight:700">לחצו לפתיחת הדף ←</p>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="ws-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="background:#fff;border-radius:24px;padding:32px 36px;max-width:460px;width:90%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2);">
+      <div style="font-size:52px;margin-bottom:12px">🐰💻</div>
+      <h2 style="font-size:22px;font-weight:900;color:#6c5ce7;margin-bottom:10px">דף העבודה האינטראקטיבי</h2>
+      <p style="font-size:15px;color:#555;line-height:1.7;margin-bottom:20px">
+        הדף כולל:<br>
+        ✅ חישוב ישיר — עמ׳ 84<br>
+        ✅ השלמת גורם חסר — עמ׳ 84<br>
+        ✅ השוואה &gt; &lt; = — עמ׳ 84<br>
+        ✅ מספרים גדולים — עמ׳ 86<br>
+        ✅ בעיות מילוליות + אתגר<br>
+        📄 ניתן להדפסה / הורדה כ-PDF
+      </p>
+      <div style="background:#f3f0ff;border-radius:14px;padding:14px;font-size:14px;color:#6c5ce7;font-weight:700;margin-bottom:18px">
+        👉 פתחו את "דף עבודה אינטראקטיבי"<br>בחלון הארטיפקטים
+      </div>
+      <button onclick="document.getElementById('ws-modal').style.display='none'" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;padding:12px 32px;border-radius:30px;font-family:'Heebo',sans-serif;font-size:16px;font-weight:700;cursor:pointer;">סגור ✕</button>
+    </div>
+  </div>
+  <div style="margin-top:24px;font-size:30px;font-weight:900;color:#e91e8c">כל הכבוד לכולם! 🎉🐰</div>
+  <div style="font-size:15px;color:#888;margin-top:8px">נתראה בשיעור 2 — כפל עם כל מספר!</div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <button id="bp" onclick="go(-1)" disabled>◀ קודם</button>
+  <span id="sc">1 / 17</span>
+  <button id="bn" onclick="go(1)">הבא ▶</button>
+</div>
+
+<script>
+const ids=['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s9b','s9c','s9d','s9e','s9f','s10','s11','s12','s13'];
+const N=ids.length;
+let cur=0;
+function go(d){
+  document.getElementById(ids[cur]).classList.remove('active');
+  cur=Math.max(0,Math.min(N-1,cur+d));
+  document.getElementById(ids[cur]).classList.add('active');
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===N-1;
+  document.getElementById('sc').textContent=(cur+1)+' / '+N;
+  document.getElementById('pb').style.width=(cur/(N-1)*100)+'%';
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')go(-1);
+});
+go(0);
+</script>
+</body>
+</html>
